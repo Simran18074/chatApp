@@ -1,9 +1,8 @@
-// models/User.js
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema({
-  name: { type: String, default: "" }, // optional with default empty string
+  name: { type: String, default: "" },
   email: {
     type: String,
     required: true,
@@ -11,7 +10,20 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
   },
-  password: { type: String, default: "" }, // optional with default empty string
+  password: { type: String, default: "" },
+
+  // ✅ New fields for settings
+  avatar: { type: String, default: "" }, // profile picture
+  status: { type: String, default: "Hey there! I am using ChatApp" },
+  theme: { type: String, default: "light" }, // UI preference
+  notifications: { type: Boolean, default: true },
+  lastSeenVisible: { type: Boolean, default: true },
+  showTypingIndicator: { type: Boolean, default: true },
+  profileVisibility: {
+    type: String,
+    enum: ["everyone", "nobody"],
+    default: "everyone",
+  },
 });
 
 // Hash password only if it's set and modified
@@ -21,7 +33,7 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-// Password check only if password exists
+// Password check
 userSchema.methods.matchPassword = async function (enteredPassword) {
   if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);

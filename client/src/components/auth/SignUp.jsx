@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import AuthLayout from "../../layouts/AuthLayout"; // Common layout import
+import AuthLayout from "../../layouts/AuthLayout";
 
 const SignUp = () => {
   const [email, setEmail] = useState("");
@@ -9,12 +9,33 @@ const SignUp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
-      await axios.post("https://localhost:5000/api/auth/signup", { email });
+      const res = await axios.post(
+        "/api/auth/signup",
+        { email },
+        { withCredentials: true }
+      );
+
+      // ✅ If user already exists (backend flag or custom response)
+      if (res.data?.alreadyExists) {
+        alert("You already have an account. Redirecting to login...");
+        navigate("/login");
+        return;
+      }
+
+      // ✅ Otherwise go to OTP verification
       navigate("/verify-otp", { state: { email, isSignup: true } });
     } catch (err) {
       console.error(err);
-      alert("Error sending OTP. Please try again.");
+
+      // ✅ If backend sends 409 Conflict → user exists
+      if (err.response?.status === 409) {
+        alert("You already have an account. Redirecting to login...");
+        navigate("/login");
+      } else {
+        alert("Error sending OTP. Please try again.");
+      }
     }
   };
 

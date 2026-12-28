@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import AuthLayout from "../../layouts/AuthLayout"; // Common Layout
 
-const VerifyOtp = () => {
+const VerifyOtp = ({ setUser, setToken }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -18,6 +18,18 @@ const VerifyOtp = () => {
     location.state?.isSignup || localStorage.getItem("isSignup") === "true";
 
   useEffect(() => {
+    /*
+    const token = localStorage.getItem("token");
+    const user = localStorage.getItem("user");
+
+    // If already logged in → go to chat directly
+    if (token && user) {
+      navigate("/chat");
+      return;
+    }
+      */
+
+    // If not logged in but email missing → go to login
     if (!email) {
       navigate("/login");
     }
@@ -33,12 +45,18 @@ const VerifyOtp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const cleanedEmail = email.trim().toLowerCase();
+    const cleanedEmail = email?.trim().toLowerCase();
     const cleanedOtp = otp.trim();
+
+    if (!cleanedEmail) {
+      alert("Email missing. Please start again.");
+      navigate("/login");
+      return;
+    }
 
     try {
       const res = await axios.post(
-        "https://localhost:5000/api/auth/verify-otp",
+        "/api/auth/verify-otp",
         { email: cleanedEmail, otp: cleanedOtp },
         { withCredentials: true }
       );
@@ -51,8 +69,10 @@ const VerifyOtp = () => {
           return;
         }
 
-        if (res.data.token) {
-          localStorage.setItem("token", res.data.token);
+        const token = res.data.token;
+        if (token) {
+          localStorage.setItem("token", token);
+          setToken(token);
         }
 
         const { name = "", email: verifiedEmail = "" } = res.data.user;
@@ -61,12 +81,18 @@ const VerifyOtp = () => {
           return;
         }
 
-        localStorage.setItem(
-          "user",
-          JSON.stringify({ email: verifiedEmail, name })
-        );
+        const userObj = {
+          email: verifiedEmail,
+          name,
+          avatar: res.data.user.avatar || "/default-avatar.png",
+        };
+
+        localStorage.setItem("user", JSON.stringify(userObj));
         localStorage.removeItem("pendingEmail");
         localStorage.removeItem("isSignup");
+
+        // ✅ Update App state so protected /chat route renders immediately
+        setUser(userObj);
 
         if (!name) {
           navigate("/set-name", { state: { email: verifiedEmail } });
@@ -83,15 +109,18 @@ const VerifyOtp = () => {
 
   const handleResendOtp = async () => {
     try {
-      const endpoint = isSignup ? "request-signup" : "request-login";
-      await axios.post(`https://localhost:5000/api/auth/${endpoint}`, {
-        email: email.trim().toLowerCase(),
-      });
+      const endpoint = isSignup ? "signup" : "login";
+      await axios.post(
+        `/api/auth/${endpoint}`,
+        { email: email.trim().toLowerCase() },
+        { withCredentials: true }
+      );
       setSeconds(30);
       setCanResend(false);
       alert("OTP resent to email");
     } catch (err) {
-      alert("Failed to resend OTP");
+      console.error("Resend OTP error:", err);
+      alert("Failed to resend OTP. Please try again.");
     }
   };
 

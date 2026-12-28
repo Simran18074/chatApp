@@ -4,8 +4,14 @@ const LogoutButton = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    // JWT token remove karo
+    // JWT token & persisted UI state remove karo
     localStorage.removeItem("token");
+    localStorage.removeItem("selectedChat");
+    localStorage.removeItem("sidebarActiveTab");
+    localStorage.removeItem("showCreateGroupModal");
+    localStorage.removeItem("showProfileModal");
+    localStorage.removeItem("showPrivacyModal");
+    localStorage.removeItem("showThemeModal");
 
     // Navigate to login page
     navigate("/login");

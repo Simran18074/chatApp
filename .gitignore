@@ -15,6 +15,9 @@ pnpm-debug.log*
 userDirectory.js
 seed.js
 
+#Folder to be ignored
+backend/certs/
+
 # Build
 /build
 /dist

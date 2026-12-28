@@ -16,7 +16,16 @@ const messageSchema = new mongoose.Schema({
   },
   receiverEmail: {
     type: String,
-    required: true,
+    required: false,
+  },
+  isGroupMessage: {
+    type: Boolean,
+    default: false,
+  },
+  status: {
+    type: String,
+    enum: ["sent", "delivered", "read"],
+    default: "sent",
   },
   text: {
     type: String,

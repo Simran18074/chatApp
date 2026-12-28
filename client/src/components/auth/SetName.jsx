@@ -16,10 +16,11 @@ const SetName = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post("https://localhost:5000/api/auth/set-name", {
-        email,
-        name,
-      });
+      await axios.post(
+        "/api/auth/set-name",
+        { email, name },
+        { withCredentials: true }
+      );
       localStorage.setItem("userEmail", email);
       localStorage.setItem("userName", name);
       navigate("/chat");

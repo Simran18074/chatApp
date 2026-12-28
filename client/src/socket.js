@@ -1,3 +1,8 @@
+// socket.js
 import { io } from "socket.io-client";
 
-export const socket = io("https://localhost:5000");
+const socket = io({
+  transports: ["websocket"],
+});
+
+export default socket;
